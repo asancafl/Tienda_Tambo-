@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tambo+ | Panel de Inteligencia Comercial (BI)</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        tambo: {
+                            dark: '#3D0C3A',
+                            sidebar: '#42103D',
+                            purple: '#6B1D65',
+                            accent: '#7E22CE',
+                            yellow: '#FFCC00',
+                            bg: '#F6F6F9',
+                            green: '#10B981',
+                            greenBg: '#E6F8F1',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-tambo-bg text-slate-800 antialiased flex h-screen overflow-hidden select-none">
+
+    <!-- SIDEBAR FIJO -->
+    <aside class="w-[250px] bg-tambo-dark text-white flex flex-col justify-between shrink-0 h-full shadow-xl z-20">
+        <div>
+            <!-- Logo tambo+ -->
+            <div class="px-6 pt-7 pb-5 flex items-center gap-1">
+                <span class="text-[28px] font-extrabold tracking-tight text-white leading-none">tambo</span>
+                <span class="text-[30px] font-extrabold text-tambo-yellow leading-none -mt-0.5">+</span>
+            </div>
+
+            <!-- Selector Corporativo -->
+            <div class="px-4 mb-6">
+                <div class="bg-[#52194D] hover:bg-[#5e1d58] transition rounded-xl p-3 flex items-center justify-between cursor-pointer border border-white/10">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-lg bg-tambo-yellow text-tambo-dark font-extrabold flex items-center justify-center text-sm shadow-sm">
+                            TB
+                        </div>
+                        <div>
+                            <p class="text-[13px] font-bold text-white leading-tight">Tambo+ Perú</p>
+                            <p class="text-[11px] text-white/60 leading-tight mt-0.5">Business Intelligence</p>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-white/60"></i>
+                </div>
+            </div>
+
+            <!-- Menú Principal -->
+            <div class="px-4">
+                <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-white/45 mb-2.5">MENÚ PRINCIPAL</p>
+                <nav class="space-y-1.5" id="sidebar-nav">
+                    <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-bold transition">
+                        <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                        <span>Dashboard</span>
+                    </button>
+                    <button onclick="switchTab('tiendas')" id="nav-tiendas" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-white/75 hover:text-white hover:bg-white/5 transition">
+                        <i data-lucide="store" class="w-4 h-4"></i>
+                        <span>Tiendas</span>
+                    </button>
+                    <button onclick="switchTab('rotacion')" id="nav-rotacion" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-white/75 hover:text-white hover:bg-white/5 transition">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        <span>Rotación de productos</span>
+                    </button>
+                    <button onclick="switchTab('clientes')" id="nav-clientes" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-white/75 hover:text-white hover:bg-white/5 transition">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                        <span>Clientes</span>
+                    </button>
+                    <button onclick="switchTab('etl')" id="nav-etl" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-white/75 hover:text-white hover:bg-white/5 transition">
+                        <div class="flex items-center gap-3">
+                            <i data-lucide="database" class="w-4 h-4"></i>
+                            <span>Sincronización ETL</span>
+                        </div>
+                        <span id="sidebar-db-dot" class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Parte Inferior del Sidebar -->
+        <div class="p-4 space-y-4">
+            <div class="bg-[#4E1749] rounded-xl p-3.5 flex items-center gap-3 border border-white/5">
+                <div class="w-7 h-7 rounded-full bg-emerald-500/20 flex items-center justify-center shrink-0">
+                    <span id="sidebar-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                </div>
+                <div>
+                    <p class="text-xs font-bold text-white leading-tight" id="sidebar-status-text">Datos actualizados</p>
+                    <p class="text-[11px] text-white/60 leading-tight mt-0.5" id="sidebar-sync-time">tambo_datamart.db</p>
+                </div>
+            </div>
+
+            <div class="pt-2 border-t border-white/10 flex items-center justify-between px-1">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-full bg-[#F3E8FF] text-tambo-dark font-bold text-xs flex items-center justify-center">
+                        {{ session.get('username', 'U')[:1]|upper }}
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-white leading-none">{{ session.get('username', 'Usuario') }}</p>
+                        <p class="text-[11px] text-white/55 leading-none mt-1">Sesión autenticada</p>
+                    </div>
+                </div>
+                <form method="post" action="{{ url_for('logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ session.get('_csrf_token', '') }}">
+                    <button type="submit" class="text-white/60 hover:text-white" title="Cerrar sesión" aria-label="Cerrar sesión">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 flex flex-col h-full overflow-y-auto px-7 py-5">
+        
+        <!-- AVISO SI AÚN NO SE HA COLOCADO EL ARCHIVO tambo_datamart.db EN LA CARPETA -->
+        <div id="missing-db-alert" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 mb-5 flex items-center justify-between shadow-sm">
+            <div class="flex items-center gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-amber-400/20 text-amber-700 flex items-center justify-center shrink-0">
+                    <i data-lucide="database" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h4 class="text-sm font-extrabold text-amber-900">Esperando base de datos del ETL (`tambo_datamart.db`)</h4>
+                    <p class="text-xs text-amber-800 mt-0.5">
+                        Descarga tu archivo <code class="bg-amber-100 px-1.5 py-0.5 rounded font-bold">tambo_datamart.db</code> desde Google Colab, pégalo en la carpeta del proyecto (junto a <code class="font-bold">app.py</code>) y haz clic en <strong>"Conectar Base de Datos"</strong>.
+                    </p>
+                </div>
+            </div>
+            <button onclick="syncDashboard()" class="bg-tambo-dark hover:bg-tambo-purple text-white text-xs font-bold px-4 py-2.5 rounded-xl shrink-0 transition shadow-sm">
+                Conectar Base de Datos
+            </button>
+        </div>
+        <div id="dashboard-error-alert" role="alert" aria-live="polite" class="hidden bg-rose-50 border border-rose-200 rounded-xl px-4 py-3 mb-5 text-sm font-semibold text-rose-800"></div>
+
+        <!-- HEADER SUPERIOR -->
+        <header class="flex items-center justify-between mb-5">
+            <div>
+                <p class="text-xs text-slate-400 font-medium mb-0.5" id="header-subtitle">Bienvenido/a, {{ session.get('username', 'Usuario') }}</p>
+                <h1 class="text-[22px] font-extrabold text-tambo-dark tracking-tight" id="header-title">Panel de inteligencia comercial</h1>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="bg-white border border-slate-200/80 rounded-full px-3.5 py-1.5 text-xs text-slate-500 font-medium shadow-sm flex items-center gap-2">
+                    <span id="header-live-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span id="header-db-label">Esperando datos</span>
+                </div>
+                <button onclick="syncDashboard()" title="Sincronizar con tambo_datamart.db" class="w-9 h-9 rounded-full bg-white border border-slate-200/80 flex items-center justify-center text-slate-600 hover:bg-slate-50 shadow-sm transition">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                </button>
+                <div class="w-9 h-9 rounded-full bg-[#F9D8E9] text-tambo-dark font-bold text-xs flex items-center justify-center shadow-sm">
+                    {{ session.get('username', 'U')[:1]|upper }}
+                </div>
+            </div>
+        </header>
+
+        <!-- BARRA DE FILTROS INTERACTIVOS -->
+        <section class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 mb-5 grid grid-cols-12 gap-3.5 items-center">
+            <div class="col-span-12 md:col-span-3 border border-slate-200/90 rounded-xl px-3.5 py-2 flex items-center gap-3 hover:border-purple-300 transition">
+                <i data-lucide="calendar" class="w-4 h-4 text-tambo-purple shrink-0"></i>
+                <div class="flex-1 min-w-0">
+                    <p class="text-[10px] font-medium text-slate-400 leading-none mb-1">Rango de fechas</p>
+                    <select id="filter-periodo" onchange="applyFilters()" class="w-full text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer">
+                        <option value="all">2025 – 2026</option>
+                        <option value="2025">Año 2025</option>
+                        <option value="2026">Año 2026</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-span-12 md:col-span-3 border border-slate-200/90 rounded-xl px-3.5 py-2 flex items-center gap-3 hover:border-purple-300 transition">
+                <i data-lucide="map-pin" class="w-4 h-4 text-tambo-purple shrink-0"></i>
+                <div class="flex-1 min-w-0">
+                    <p class="text-[10px] font-medium text-slate-400 leading-none mb-1">Tienda / Distrito</p>
+                    <select id="filter-tienda" onchange="applyFilters()" class="w-full text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer truncate">
+                        <option value="all">Todas las tiendas</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-span-12 md:col-span-3 border border-slate-200/90 rounded-xl px-3.5 py-2 flex items-center gap-3 hover:border-purple-300 transition">
+                <i data-lucide="layout-grid" class="w-4 h-4 text-tambo-purple shrink-0"></i>
+                <div class="flex-1 min-w-0">
+                    <p class="text-[10px] font-medium text-slate-400 leading-none mb-1">Categoría</p>
+                    <select id="filter-categoria" onchange="applyFilters()" class="w-full text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer truncate">
+                        <option value="all">Todas las categorías</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-span-12 md:col-span-3 border border-slate-200/90 rounded-xl px-3 py-1.5 flex flex-col justify-center">
+                <p class="text-[10px] font-medium text-slate-400 leading-none mb-1.5 px-1">Canal de venta</p>
+                <div class="grid grid-cols-3 gap-1 bg-slate-100/80 p-0.5 rounded-lg">
+                    <button onclick="setCanal('all')" id="canal-all" class="canal-btn active text-[11px] font-bold py-1 rounded-md transition">Todos</button>
+                    <button onclick="setCanal('tienda')" id="canal-tienda" class="canal-btn text-[11px] font-medium text-slate-600 py-1 rounded-md hover:text-slate-900 transition">En tienda</button>
+                    <button onclick="setCanal('app')" id="canal-app" class="canal-btn text-[11px] font-medium text-slate-600 py-1 rounded-md hover:text-slate-900 transition">App móvil</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TARJETAS DE KPIS PRINCIPALES -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex flex-col justify-between hover:shadow-md transition">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-purple-100/80 text-purple-700 flex items-center justify-center">
+                            <i data-lucide="trending-up" class="w-4 h-4"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-500">Ingresos totales</span>
+                    </div>
+                    <button class="text-slate-300 hover:text-slate-500"><i data-lucide="more-horizontal" class="w-4 h-4"></i></button>
+                </div>
+                <div class="my-1">
+                    <h2 class="text-[26px] font-extrabold text-slate-900 tracking-tight" id="kpi-ingresos">S/. 0.00</h2>
+                </div>
+                <div class="flex items-center gap-2 mt-2">
+                    <span class="text-[11px] text-slate-400 font-medium">Acumulado del período filtrado</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex flex-col justify-between hover:shadow-md transition">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-amber-100/80 text-amber-600 flex items-center justify-center">
+                            <i data-lucide="layers" class="w-4 h-4"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-500">Unidades vendidas</span>
+                    </div>
+                    <button class="text-slate-300 hover:text-slate-500"><i data-lucide="more-horizontal" class="w-4 h-4"></i></button>
+                </div>
+                <div class="my-1">
+                    <h2 class="text-[26px] font-extrabold text-slate-900 tracking-tight" id="kpi-unidades">0</h2>
+                </div>
+                <div class="flex items-center gap-2 mt-2">
+                    <span class="text-[11px] text-slate-400 font-medium" id="kpi-tx-sub">unidades / 0 ventas</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex flex-col justify-between hover:shadow-md transition">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-emerald-100/80 text-emerald-600 flex items-center justify-center">
+                            <i data-lucide="ticket" class="w-4 h-4"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-500">Ticket promedio</span>
+                    </div>
+                    <button class="text-slate-300 hover:text-slate-500"><i data-lucide="more-horizontal" class="w-4 h-4"></i></button>
+                </div>
+                <div class="my-1">
+                    <h2 class="text-[26px] font-extrabold text-slate-900 tracking-tight" id="kpi-ticket">S/. 0.00</h2>
+                </div>
+                <div class="flex items-center gap-2 mt-2">
+                    <span class="text-[11px] text-slate-400 font-medium">por transacción</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex flex-col justify-between hover:shadow-md transition">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-rose-100/80 text-rose-600 flex items-center justify-center">
+                            <i data-lucide="pie-chart" class="w-4 h-4"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-500">Categoría principal</span>
+                    </div>
+                    <button class="text-slate-300 hover:text-slate-500"><i data-lucide="more-horizontal" class="w-4 h-4"></i></button>
+                </div>
+                <div class="my-1">
+                    <h2 class="text-[21px] font-extrabold text-slate-900 tracking-tight truncate" id="kpi-categoria">Comidas & Bebidas</h2>
+                </div>
+                <div class="flex items-center gap-2 mt-2">
+                    <span class="text-[11px] text-slate-400 font-medium" id="kpi-categoria-pct">0% de las ventas</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN CENTRAL: GRÁFICO DE TENDENCIA + TOP 10 PRODUCTOS Y DONUTS -->
+        <section id="main-dashboard-grid" class="grid grid-cols-12 gap-5 mb-5">
+            <div class="col-span-12 lg:col-span-7 bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">COMPORTAMIENTO DE VENTAS</span>
+                        <div class="flex items-center gap-4 text-xs font-semibold text-slate-600">
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#5B1456]"></span>2025</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-tambo-yellow"></span>2026</span>
+                            <button class="text-slate-300 hover:text-slate-500"><i data-lucide="more-horizontal" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>
+                    <h3 class="text-base font-extrabold text-slate-900 mb-3">Tendencia mensual y estacional</h3>
+                    <div class="flex items-center gap-2.5 mb-4">
+                        <span class="text-2xl font-extrabold text-slate-900" id="chart-total-label">S/. 0.00</span>
+                        <span class="text-[11px] text-slate-400 font-medium">Ingresos del período filtrado</span>
+                    </div>
+                </div>
+                <div class="relative h-[290px] w-full">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+
+            <div class="col-span-12 lg:col-span-5 flex flex-col gap-5">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex-1">
+                    <div class="flex items-center justify-between mb-0.5">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">RANKING DE PRODUCTOS</span>
+                        <button onclick="toggleTopProductsModal()" class="text-xs font-bold text-purple-700 hover:text-purple-900 flex items-center gap-1">
+                            <span id="btn-ver-detalle-text">Ver detalle</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                    <h3 class="text-base font-extrabold text-slate-900 mb-4">Top 10 productos</h3>
+                    <div id="top-productos-container" class="space-y-3.5"></div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                        <div class="flex items-center justify-between mb-0.5">
+                            <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400">TRANSACCIONES</span>
+                            <i data-lucide="more-horizontal" class="w-3.5 h-3.5 text-slate-300"></i>
+                        </div>
+                        <h4 class="text-sm font-extrabold text-slate-900 mb-3">Métodos de pago</h4>
+                        <div class="flex items-center gap-3">
+                            <div class="relative w-[82px] h-[82px] shrink-0">
+                                <canvas id="paymentChart"></canvas>
+                                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                                    <span class="text-xs font-extrabold text-slate-900 leading-none" id="donut-ventas-count">0</span>
+                                    <span class="text-[9px] text-slate-400 font-medium mt-0.5">ventas</span>
+                                </div>
+                            </div>
+                            <div class="flex-1 space-y-1.5 text-[11px]" id="payment-legend"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                        <div class="flex items-center justify-between mb-0.5">
+                            <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400">SEGMENTACIÓN</span>
+                            <i data-lucide="more-horizontal" class="w-3.5 h-3.5 text-slate-300"></i>
+                        </div>
+                        <h4 class="text-sm font-extrabold text-slate-900 mb-3">Tipo de cliente</h4>
+                        <div class="flex items-center gap-3">
+                            <div class="relative w-[82px] h-[82px] shrink-0">
+                                <canvas id="clientChart"></canvas>
+                                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                                    <span class="text-xs font-extrabold text-slate-900 leading-none" id="donut-clientes-count">0</span>
+                                    <span class="text-[9px] text-slate-400 font-medium mt-0.5">clientes</span>
+                                </div>
+                            </div>
+                            <div class="flex-1 space-y-1.5 text-[11px]" id="client-legend"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN INFERIOR: TABLA OPERATIVA DE RENDIMIENTO Y ROTACIÓN DE STOCK -->
+        <section id="stores-table-section" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 mb-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">RED DE TIENDAS</span>
+                    <h3 class="text-base font-extrabold text-slate-900">Rendimiento y rotación de stock</h3>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <div class="relative">
+                        <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="search-tienda-input" oninput="filterStoreTable()" placeholder="Buscar tienda o distrito..." class="pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 focus:outline-none focus:border-purple-400 w-48 transition" />
+                    </div>
+                    <button onclick="downloadStyledExcel()" class="bg-tambo-dark hover:bg-tambo-purple text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-tambo-yellow"></i>
+                        <span>Exportar reporte (.xlsx)</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-100 text-[11px] font-bold uppercase text-slate-400">
+                            <th class="py-3 px-3">Tienda</th>
+                            <th class="py-3 px-3">Distrito</th>
+                            <th class="py-3 px-3">Ingresos Netos</th>
+                            <th class="py-3 px-3">Unidades</th>
+                            <th class="py-3 px-3">Ticket Prom.</th>
+                            <th class="py-3 px-3">Transacciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tiendas-tbody" class="divide-y divide-slate-100 text-xs text-slate-700"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- PANEL DE AUDITORÍA ETL -->
+        <section id="etl-panel-section" class="hidden bg-white rounded-2xl p-6 shadow-sm border border-slate-100 mb-6">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-purple-700 bg-purple-50 px-2.5 py-1 rounded-md">ARQUITECTURA KIMBALL STAR SCHEMA</span>
+                    <h3 class="text-lg font-extrabold text-slate-900 mt-1">Estado del Motor SQLite (<code id="etl-db-name">tambo_datamart.db</code>)</h3>
+                    <p class="text-xs text-slate-500">Coloca tu archivo <code class="bg-slate-100 px-1.5 py-0.5 rounded text-purple-800 font-semibold">tambo_datamart.db</code> exportado de Google Colab en la carpeta raíz del proyecto y presiona el botón para sincronizar.</p>
+                </div>
+                <button onclick="syncDashboard()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-sm transition">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    <span>Verificar y Sincronizar DB</span>
+                </button>
+            </div>
+            <div id="etl-schema-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 mt-4"></div>
+        </section>
+
+    </main>
+
+    <!-- TOAST FLOTANTE INFERIOR DERECHO -->
+    <div id="etl-toast" class="fixed bottom-5 right-6 bg-[#1E1B2E] text-white px-4 py-3 rounded-xl shadow-2xl border border-white/10 flex items-center gap-3 z-50 transition-all duration-300 opacity-0 pointer-events-none translate-y-3 max-w-md">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+        <p class="text-xs font-medium leading-snug" id="etl-toast-msg">
+            Vista: "Sincronización ETL" seleccionada — conectada a <strong class="text-tambo-yellow">tambo_datamart.db</strong> con éxito.
+        </p>
+        <button onclick="hideToast()" class="text-white/50 hover:text-white ml-2">
+            <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

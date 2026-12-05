@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Iniciar sesión | Tambo+ BI</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="login-page min-h-screen text-slate-800 antialiased flex items-center justify-center px-4 py-10">
+    <main class="login-shell w-full max-w-md">
+        <section class="login-card rounded-3xl border border-white/70 p-8 sm:p-10">
+            <div class="flex items-center justify-center mb-8">
+                <span class="login-brand-name text-4xl font-extrabold tracking-tight">tambo</span>
+                <span class="login-brand-plus text-4xl font-extrabold">+</span>
+                <span class="login-brand-tag ml-3 text-sm font-bold">BI</span>
+            </div>
+
+            <div class="text-center mb-7">
+                <p class="login-eyebrow mb-2">INTELIGENCIA COMERCIAL</p>
+                <h1 class="login-title text-2xl font-extrabold">Bienvenido/a</h1>
+                <p class="text-sm text-slate-500 mt-2">Ingresa a tu espacio de análisis Tambo+.</p>
+            </div>
+
+            {% if error %}
+            <div role="alert" class="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-800">
+                {{ error }}
+            </div>
+            {% endif %}
+
+            {% if not credentials_configured %}
+            <div role="status" class="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                No hay usuarios registrados en la base de datos. Configura <code>DASHBOARD_USERNAME</code> y <code>DASHBOARD_PASSWORD</code> y reinicia la aplicación.
+            </div>
+            {% endif %}
+
+            <form method="post" action="{{ url_for('login') }}" class="login-form space-y-5">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div>
+                    <label for="username" class="block text-sm font-bold text-slate-700 mb-2">Usuario</label>
+                    <input
+                        id="username"
+                        name="username"
+                        type="text"
+                        autocomplete="username"
+                        required
+                        autofocus
+                        placeholder="Tu usuario"
+                        class="login-input w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition"
+                    >
+                </div>
+                <div>
+                    <label for="password" class="block text-sm font-bold text-slate-700 mb-2">Contraseña</label>
+                    <input
+                        id="password"
+                        name="password"
+                        type="password"
+                        autocomplete="current-password"
+                        required
+                        placeholder="Tu contraseña"
+                        class="login-input w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition"
+                    >
+                </div>
+                <button
+                    type="submit"
+                    {% if not credentials_configured %}disabled{% endif %}
+                    class="login-submit w-full rounded-xl px-4 py-3 text-sm font-extrabold text-white shadow-sm transition disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                    Iniciar sesión
+                </button>
+            </form>
+
+            <div class="login-divider mt-7"></div>
+            <p class="text-center text-xs text-slate-400 mt-5">Tambo+ · Panel de inteligencia comercial</p>
+        </section>
+        <p class="login-outside-note text-center text-xs mt-5">Acceso privado para usuarios autorizados</p>
+    </main>
+</body>
+</html>
